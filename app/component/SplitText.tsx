@@ -39,7 +39,8 @@ const SplitText: React.FC<SplitTextProps> = ({
   textAlign = 'center',
   onLetterAnimationComplete
 }) => {
-  const ref = useRef<HTMLParagraphElement>(null);
+  // Diubah dari HTMLParagraphElement -> HTMLElement karena tag bisa dinamis (h1-h6/span/p)
+  const ref = useRef<HTMLElement>(null);
   const animationCompletedRef = useRef(false);
   const onCompleteRef = useRef(onLetterAnimationComplete);
   const [fontsLoaded, setFontsLoaded] = useState<boolean>(false);
@@ -166,10 +167,13 @@ const SplitText: React.FC<SplitTextProps> = ({
     const classes = `split-parent overflow-hidden inline-block whitespace-normal ${className}`;
     const Tag = (tag || 'p') as React.ElementType;
 
-    return (
-      <Tag ref={ref} style={style} className={classes}>
-        {text}
-      </Tag>
+    // Diganti dari JSX <Tag>...</Tag> ke React.createElement
+    // untuk menghindari error TS "children prop expects type 'never'"
+    // yang muncul saat elemen JSX dinamis dipakai langsung di TS versi baru.
+    return React.createElement(
+      Tag,
+      { ref, style, className: classes },
+      text
     );
   };
 
